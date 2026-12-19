@@ -1,0 +1,21 @@
+[package]
+name = "tickvault"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+# Pin after checking current MagicBlock docs; SDK lines differ per validator
+# version (docs note 0.18.x vs 0.20.x commit-log compatibility).
+anchor-lang = "0.32"
+ephemeral-rollups-sdk = { version = "0.18", features = ["anchor"] }

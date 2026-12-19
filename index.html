@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TickVault — Play the Market in 45 seconds</title>
+<meta name="description" content="TickVault: a 45-second prediction vault for Solana Blitz v11 (MagicBlock). Call UP, FLAT or DOWN, survive the VRF event card, hedge with a second gasless tap, split the whole pool.">
+<style>
+:root{--bg:#0b1020;--card:#141b33;--line:#26315c;--txt:#eef1ff;--mut:#9aa7d4;--acc:#37e0a0;--acc2:#ffb347;--bad:#ff6b7a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d2a5e,var(--bg));color:var(--txt)}
+.wrap{max-width:1080px;margin:auto;padding:20px}h1{font-size:42px;margin:6px 0}h1 span{color:var(--acc)}
+.sub{color:var(--mut);max-width:760px;line-height:1.5}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.big{font-size:34px;font-weight:800}
+button{background:#1e2950;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;margin:2px}
+button:hover{border-color:var(--acc)}button.sel{background:var(--acc);color:#06251a}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.up{color:var(--acc)}.down{color:var(--bad)}.mut{color:var(--mut);font-size:14px;line-height:1.55}
+canvas{width:100%;height:220px;background:#0d1430;border-radius:12px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+#log{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:13px;color:var(--mut);min-height:64px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.badge{display:inline-block;margin:4px;padding:8px 10px;border-radius:10px;background:#1e2950;border:1px solid var(--acc2)}
+.poolbar{height:10px;border-radius:6px;background:#0d1430;overflow:hidden;margin:3px 0 8px}
+.poolbar div{height:100%;width:0;transition:width .4s}
+#barUP{background:var(--acc)}#barFLAT{background:var(--acc2)}#barDOWN{background:var(--bad)}
+#progresswrap{height:6px;background:#0d1430;border-radius:4px;overflow:hidden;margin:8px 0}
+#progress{height:100%;width:0;background:var(--acc)}
+a{color:var(--acc)}code{color:var(--acc2)}
+</style></head><body><div class="wrap">
+<div class="pill">Solana Blitz v11 · Play the Market: Entertainment Finance · Devnet demo · Play chips only</div>
+<h1>Tick<span>Vault</span></h1>
+<p class="sub">A 45-second prediction vault. Allocate play chips UP, DOWN or FLAT, survive the mid-round
+<b>event card</b>, place one <b>hedge tap</b> when it lands, and split the whole pool with the winners — zero
+platform fee. Every tap is designed for a MagicBlock Ephemeral Rollup: delegate the vault PDA, play gasless at
+~10ms, let VRF draw the event card, then commit the result back to Solana. Keys: <b>1/2/3</b> pick a call, <b>Space</b> starts.</p>
+<div class="grid">
+<section class="card">
+ <div class="row" style="justify-content:space-between">
+  <div><div class="mut">VAULT ASSET</div><div class="big" id="asset">SOL / USD (simulated feed)</div></div>
+  <div style="text-align:right"><div class="mut">TIME LEFT</div><div class="big" id="timer">45</div></div>
+ </div>
+ <div class="row" id="assets" aria-label="Asset"></div>
+ <div class="row"><div class="big" id="price">—</div><div id="move" class="pill">0.00%</div><div id="event" class="pill">Event card incoming…</div></div>
+ <div id="progresswrap"><div id="progress"></div></div>
+ <canvas id="chart" width="640" height="220" aria-label="Price chart with FLAT band"></canvas>
+ <p class="mut" id="commit">Seed commitment loading…</p>
+ <p class="mut">Stake (play chips) · Round length</p>
+ <div class="row"><span id="stakes"></span><span id="durations"></span></div>
+ <p class="mut">Your call — FLAT wins if the final move is within ±0.35% (shaded band)</p>
+ <div class="row">
+  <button data-call="UP" class="call up">▲ UP</button>
+  <button data-call="FLAT" class="call">● FLAT</button>
+  <button data-call="DOWN" class="call down">▼ DOWN</button>
+  <button id="start">▶ Start round</button>
+  <button id="reset">↺ Reset demo</button>
+ </div>
+ <div id="hedge" style="display:none"></div>
+ <p class="mut">Balance: <b id="bal">1000</b> chips</p>
+ <div class="mut">▲ UP pool <b id="poolUP">0</b> · <span id="oddsUP">—</span></div><div class="poolbar"><div id="barUP"></div></div>
+ <div class="mut">● FLAT pool <b id="poolFLAT">0</b> · <span id="oddsFLAT">—</span></div><div class="poolbar"><div id="barFLAT"></div></div>
+ <div class="mut">▼ DOWN pool <b id="poolDOWN">0</b> · <span id="oddsDOWN">—</span></div><div class="poolbar"><div id="barDOWN"></div></div>
+ <p id="potential" class="mut"></p>
+ <p id="result" class="mut"></p>
+ <div id="log"></div>
+</section>
+<aside>
+ <section class="card"><h3>🏆 Leaderboard (session)</h3><table id="board"></table>
+ <h3>🎖 Vault badges you own</h3><div id="badges"></div>
+ <h3>🧾 Round history (replayable)</h3><table id="history"></table></section>
+ <section class="card" style="margin-top:16px"><h3>✨ MagicBlock live check (devnet)</h3>
+ <p class="mut">Read-only JSON-RPC from your browser: Magic Router <code>getIdentity</code> +
+ <code>getDelegationStatus</code>, base RPC <code>getSlot</code>. No wallet, no funds, nothing signed.</p>
+ <button id="ping">Ping Magic Router + devnet</button>
+ <div id="pingout" class="mut" style="margin-top:10px">Not checked yet.</div></section>
+ <section class="card" style="margin-top:16px"><h3>How it maps onchain</h3>
+ <p class="mut">1. Create vault PDA on Solana devnet → <b>delegate</b> to an Ephemeral Rollup.<br>
+ 2. Opening call + hedge tap execute on the ER: zero-fee, ~10ms, no wallet popup per tap (session keys).<br>
+ 3. Mid-round event card drawn with <b>MagicBlock VRF</b> (demo: seeded commit-reveal, replayable).<br>
+ 4. Settle, <b>commit + undelegate</b>: final balances and badge ownership land back on Solana.<br>
+ Anchor program sketch: <code>programs/tickvault/</code> · Router client: <code>client/magicblock.ts</code> ·
+ Logic tests: <code>npm test</code></p></section>
+</aside></div>
+<p class="mut">Honest scope: playable game loop (3 assets, hedge tap, commit-reveal replay, badges, history) +
+live read-only MagicBlock devnet checks in this page. Price feed, bots, event draw and badges are simulated
+locally; the Anchor program is an uncompiled sketch (no Anchor/Rust toolchain in the build environment) and
+nothing is deployed. No mainnet, no real funds.</p>
+</div><script src="app.js"></script></body></html>
