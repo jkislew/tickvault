@@ -25,6 +25,7 @@ Ephemeral Rollups for zero-fee ~10ms allocations (opening call + hedge tap) on a
 ## Links
 - Demo URL: https://jkislew.github.io/tickvault/
 - Repo URL: https://github.com/jkislew/tickvault
+- Devnet proof (delegation tx, explorer): https://explorer.solana.com/tx/3YbKtFHKc4zohfVUGXfs4UmF66J8EhUE27B6TEgRUXm8EVL4GKcHiRxZJJYPt4RdQzqCS42BgLGR3qvAHHtmqiPf?cluster=devnet — vault `9LAdoEwu9PA5HR6cZojTrq336CpQHg7F6jonPfpvdNAP` delegated to devnet-us ER validator, router `isDelegated:true`, zero-fee ER tx `2otJTqCksVws5k9KTSbqtC6vArykFzGukSVFA3ByhD789XFMXX6VXRVwzY4RrGJ7Mvjso8mZi2Zu6pAoDRWpBj39`. Honest scope in repo `DEVNET-PROOF.md`: delegated signer account, Anchor program not yet deployed.
 - Video (optional, 60–90s screen record of one 15s judge-mode round + MagicBlock ping): ______
 
 ## User submit checklist (only steps left — everything else is done)

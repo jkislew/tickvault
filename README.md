@@ -68,7 +68,8 @@ curl -s -X POST https://rpc.magicblock.app/devnet -H 'content-type: application/
 | Price feed, bots, event-card draw, badges | ⚠️ Simulated locally (production: oracle/price-feed plugin, real players, MagicBlock VRF, Solana assets) |
 | Anchor program `programs/tickvault/` | ⚠️ Uncompiled sketch following MagicBlock's Anchor ER guide; placeholder program id; hardened checks (checked math, settle-once, bps parity) but no Rust/Anchor toolchain in build env |
 | Client wiring `client/magicblock.ts` | ⚠️ Reference code with official devnet endpoints + router fqdn routing; not bundled/deployed |
-| Deployment | ❌ Nothing deployed onchain; no mainnet; no real funds anywhere. Static demo on GitHub Pages only |
+| Devnet delegation proof | ✅ Real devnet tx delegating a vault account to the MagicBlock devnet-us ER validator + zero-fee ER tx — see `DEVNET-PROOF.md`. Explorer: https://explorer.solana.com/tx/3YbKtFHKc4zohfVUGXfs4UmF66J8EhUE27B6TEgRUXm8EVL4GKcHiRxZJJYPt4RdQzqCS42BgLGR3qvAHHtmqiPf?cluster=devnet |
+| Deployment | ⚠️ No TickVault Anchor program deployed yet (delegated account is a signer account, not a program PDA); no mainnet; no real funds anywhere. Static demo on GitHub Pages |
 
 ## Next steps to a full onchain MVP
 1. Install Rust + Solana CLI + Anchor, `anchor build`, fix SDK version pins against current docs.
